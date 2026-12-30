@@ -26,7 +26,18 @@ export function weekRange(week: string) {
   return { start, end: new Date(start.getTime() + 7 * DAY_MS) }
 }
 
-// The day an instant falls on
-export function dayOf(instant: string) {
-  return new Date(instant).toISOString().slice(0, 10)
+// The calendar day an instant falls on in a time zone; defaults to UTC for existing callers.
+export function dayOf(instant: string, timeZone = 'UTC') {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date(instant))
+  const part = (type: string) => {
+    const value = parts.find((item) => item.type === type)?.value
+    if (!value) throw new RangeError(`Could not determine ${type} for ${instant} in ${timeZone}`)
+    return value
+  }
+  return `${part('year')}-${part('month')}-${part('day')}`
 }
